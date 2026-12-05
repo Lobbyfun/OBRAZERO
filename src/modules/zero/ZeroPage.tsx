@@ -189,7 +189,7 @@ export function ZeroPage() {
   const budgetDownloadUrl = budgetFile ? SAMPLE_URLS[budgetFile.name] : undefined;
 
   return (
-    <div ref={pageRef} className="space-y-5">
+    <div ref={pageRef} className="space-y-5 min-w-0">
       {/* Architectural Header + Quiet Segmented Preset Switcher */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-0.5">
@@ -230,9 +230,9 @@ export function ZeroPage() {
         </div>
       </div>
 
-      {/* Compact 3-Cell Engineering Intake Console (Replaces bulky dashed dropzones) */}
+      {/* Compact 3-Cell Engineering Intake Console */}
       <section data-stagger className="bg-white rounded-md border border-[#0B1014]/14 overflow-hidden">
-        <div className="grid lg:grid-cols-[1fr_1fr_auto] divide-y lg:divide-y-0 lg:divide-x divide-[#0B1014]/10">
+        <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] divide-y xl:divide-y-0 xl:divide-x divide-[#0B1014]/10">
           {/* Slot 01: Specifications */}
           <div className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-[#FAF9F6] transition-colors">
             <label className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
@@ -332,7 +332,7 @@ export function ZeroPage() {
             type="button"
             disabled={running || !specFile || !budgetFile}
             onClick={() => void handleRunAudit()}
-            className="btn-press min-h-[54px] lg:min-w-[184px] inline-flex items-center justify-center gap-2 px-5 bg-[#EE690B] hover:bg-[#D45B06] text-white text-[13px] font-medium disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn-press min-h-[54px] xl:min-w-[184px] inline-flex items-center justify-center gap-2 px-5 bg-[#EE690B] hover:bg-[#D45B06] text-white text-[13px] font-medium disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {running ? (
               <>
@@ -349,14 +349,14 @@ export function ZeroPage() {
         </div>
 
         {/* Compact V2 Normative Applicability Context Bar */}
-        <div className="border-t border-[#0B1014]/10 bg-[#FAF9F6] px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-[11px]">
-          <div className="flex flex-wrap items-center gap-4">
+        <div className="border-t border-[#0B1014]/10 bg-[#FAF9F6] px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
             <label className="inline-flex items-center gap-2 text-[#5C6B78]">
               <span>Naturaleza:</span>
               <select
                 value={projectNature}
                 onChange={(e) => setProjectNature(e.target.value as ProjectNature)}
-                className="h-6 rounded-[3px] border border-[#0B1014]/15 bg-white px-2 text-[11px] text-[#0B1014] font-medium"
+                className="h-6 max-w-full rounded-[3px] border border-[#0B1014]/15 bg-white px-2 text-[11px] text-[#0B1014] font-medium"
               >
                 <option value="privado">Obra privada (sin Ley 32069)</option>
                 <option value="publico">Obra pública (con régimen OECE)</option>
@@ -367,15 +367,15 @@ export function ZeroPage() {
               <select
                 value={budgetScope}
                 onChange={(e) => setBudgetScope(e.target.value as BudgetScope)}
-                className="h-6 rounded-[3px] border border-[#0B1014]/15 bg-white px-2 text-[11px] text-[#0B1014] font-medium"
+                className="h-6 max-w-full rounded-[3px] border border-[#0B1014]/15 bg-white px-2 text-[11px] text-[#0B1014] font-medium"
               >
                 <option value="completo">Completo (habilita control OE.1.2)</option>
                 <option value="parcial">Parcial (no declara omisión SST)</option>
               </select>
             </label>
           </div>
-          <span className="font-mono-tech text-[#5C6B78]">
-            Formatos: PDF con texto · Excel (.xlsx) · CSV
+          <span className="font-mono-tech text-[#5C6B78] shrink-0">
+            PDF · Excel (.xlsx) · CSV
           </span>
         </div>
 

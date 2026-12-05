@@ -122,12 +122,12 @@ export function NormaMetradosPanel({ run }: NormaMetradosPanelProps) {
   const filledSegments = cVal !== null ? Math.round(cVal / 5) : 0;
   const scoreTone =
     cVal === null
-      ? { text: 'text-[#5C6B78]', seg: 'bg-[#5C6B78]', verdict: 'No calculable (sin reglas concluyentes)' }
+      ? { text: 'text-[#5C6B78]', seg: 'bg-[#5C6B78]', verdict: 'Sin reglas concluyentes' }
       : criticalCount > 0
-        ? { text: 'text-[#B91C1C]', seg: 'bg-[#DC2626]', verdict: `${criticalCount} observación(es) crítica(s) vigente(s)` }
+        ? { text: 'text-[#B91C1C]', seg: 'bg-[#DC2626]', verdict: `${criticalCount} críticas vigentes` }
         : cVal >= 90
-          ? { text: 'text-[#15803D]', seg: 'bg-[#15803D]', verdict: 'Conforme en reglas evaluadas' }
-          : { text: 'text-[#B45309]', seg: 'bg-[#EE690B]', verdict: 'Observado — requiere revisión profesional' };
+          ? { text: 'text-[#15803D]', seg: 'bg-[#15803D]', verdict: 'Conforme en reglas' }
+          : { text: 'text-[#B45309]', seg: 'bg-[#EE690B]', verdict: 'Requiere revisión' };
 
   const totalCompared = Math.max(
     1,
@@ -141,10 +141,10 @@ export function NormaMetradosPanel({ run }: NormaMetradosPanelProps) {
 
   return (
     <div data-stagger className="space-y-4">
-      {/* Asymmetric 12-Column Engineering Verdict Band */}
-      <div className="grid lg:grid-cols-12 gap-4 items-stretch">
+      {/* Asymmetric 12-Column Engineering Verdict Band (stacks cleanly below xl so nothing clips on laptops) */}
+      <div className="grid xl:grid-cols-12 gap-4 items-stretch">
         {/* Left 7 cols: Obsidian Command Plate — Separated Deterministic Economics (Section 09) */}
-        <section className="lg:col-span-7 drafting-grid-dark rounded-md border border-[#2E3E4B]/70 border-l-[3px] border-l-[#EE690B] text-[#EEF4FA] flex flex-col justify-between overflow-hidden">
+        <section className="xl:col-span-7 min-w-0 drafting-grid-dark rounded-md border border-[#2E3E4B]/70 border-l-[3px] border-l-[#EE690B] text-[#EEF4FA] flex flex-col justify-between overflow-hidden">
           <div className="px-5 py-3 border-b border-[#BBD3EB]/10 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <EngineBadge engine={run.engineUsed} />
@@ -203,8 +203,8 @@ export function NormaMetradosPanel({ run }: NormaMetradosPanelProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-5 border-t border-[#BBD3EB]/10 divide-x divide-[#BBD3EB]/10 bg-[#070A0D]/55">
-            <div className="px-3.5 py-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-5 border-t border-[#BBD3EB]/10 divide-y sm:divide-y-0 sm:divide-x divide-[#BBD3EB]/10 bg-[#070A0D]/55">
+            <div className="px-3 py-2.5 min-w-0">
               <div className="text-[10px] text-[#7F95AB]">Excesos</div>
               <div className="font-mono-tech text-sm font-medium text-[#EE690B] tabular-nums mt-0.5">
                 {v2.counts.excessCount}
@@ -238,8 +238,8 @@ export function NormaMetradosPanel({ run }: NormaMetradosPanelProps) {
         </section>
 
         {/* Right 5 cols: Differentiated Real Indicators C, K, T (Section 15 — zero arbitrary scores) */}
-        <section className="lg:col-span-5 bg-white rounded-md border border-[#0B1014]/12 flex flex-col justify-between overflow-hidden">
-          <div className="px-5 py-3 border-b border-[#0B1014]/10 flex items-center justify-between gap-2">
+        <section className="xl:col-span-5 min-w-0 bg-white rounded-md border border-[#0B1014]/12 flex flex-col justify-between overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#0B1014]/10 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <h2 className="text-[13px] font-medium text-[#0B1014] whitespace-nowrap">
                 Control normativo
@@ -269,18 +269,18 @@ export function NormaMetradosPanel({ run }: NormaMetradosPanelProps) {
             </div>
           </div>
 
-          <div className="px-5 py-3.5 space-y-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <div>
-                <div className="text-[11px] text-[#5C6B78]">Cumplimiento en reglas evaluadas (C)</div>
-                <div className={`font-mono-tech text-[32px] leading-none font-medium tabular-nums mt-0.5 ${scoreTone.text}`}>
+          <div className="px-4 py-3.5 space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
+              <div className="min-w-0">
+                <div className="text-[11px] text-[#5C6B78]">Cumplimiento en reglas (C)</div>
+                <div className={`font-mono-tech text-[30px] leading-none font-medium tabular-nums mt-1 ${scoreTone.text}`}>
                   {formatPctOrNA(cVal)}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-right min-w-0">
                 <div className="text-xs font-medium text-[#0B1014]">{scoreTone.verdict}</div>
                 <div className="font-mono-tech text-[11px] text-[#5C6B78] mt-0.5">
-                  {v2.indicators.reglas_conformes}/{v2.indicators.reglas_evaluadas_con_conclusion} reglas conformes
+                  {v2.indicators.reglas_conformes}/{v2.indicators.reglas_evaluadas_con_conclusion} conformes
                 </div>
               </div>
             </div>
@@ -310,20 +310,20 @@ export function NormaMetradosPanel({ run }: NormaMetradosPanelProps) {
           </div>
 
           <div className="grid grid-cols-3 border-t border-[#0B1014]/10 divide-x divide-[#0B1014]/10 bg-[#FAF9F6]">
-            <div className="px-4 py-2.5">
-              <div className="text-[11px] text-[#5C6B78]">Cobertura (K)</div>
+            <div className="px-3 py-2.5 min-w-0">
+              <div className="text-[11px] text-[#5C6B78] truncate">Cobertura (K)</div>
               <div className="font-mono-tech text-sm font-medium text-[#0B1014] tabular-nums mt-0.5">
                 {formatPctOrNA(kVal)}
               </div>
             </div>
-            <div className="px-4 py-2.5">
-              <div className="text-[11px] text-[#5C6B78]">Trazabilidad (T)</div>
+            <div className="px-3 py-2.5 min-w-0">
+              <div className="text-[11px] text-[#5C6B78] truncate">Trazabilidad (T)</div>
               <div className="font-mono-tech text-sm font-medium text-[#0B1014] tabular-nums mt-0.5">
                 {formatPctOrNA(tVal)}
               </div>
             </div>
-            <div className="px-4 py-2.5">
-              <div className="text-[11px] text-[#5C6B78]">Críticas / Rev.</div>
+            <div className="px-3 py-2.5 min-w-0">
+              <div className="text-[11px] text-[#5C6B78] truncate">Críticas / Rev.</div>
               <div
                 className={`font-mono-tech text-sm font-medium tabular-nums mt-0.5 ${
                   v2.indicators.observaciones_criticas > 0 ? 'text-[#B91C1C]' : 'text-[#2E3E4B]'
@@ -526,7 +526,7 @@ export function NormaMetradosPanel({ run }: NormaMetradosPanelProps) {
               return (
                 <div
                   key={obs.observation_id}
-                  className={`px-5 py-3 border-l-[3px] ${barCls} hover:bg-[#FAF9F6] transition-colors grid md:grid-cols-[152px_1fr_176px] gap-2 md:gap-4 items-baseline text-xs`}
+                  className={`px-5 py-3 border-l-[3px] ${barCls} hover:bg-[#FAF9F6] transition-colors grid md:grid-cols-[140px_minmax(0,1fr)_164px] gap-2 md:gap-4 items-baseline text-xs`}
                 >
                   <div className="font-mono-tech text-[11px] text-[#2E3E4B] space-y-0.5">
                     <div className="font-medium text-[#0B1014]">

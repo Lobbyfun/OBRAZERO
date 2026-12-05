@@ -62,9 +62,9 @@ export function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F3F2EE] text-[#0B1014]">
-      {/* Desktop Sidebar — Official OBRA ZERO Obsidian (#0B1014) + Steel Slate (#2E3E4B) + #EE690B active indicator */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-[#0B1014] text-[#EEF4FA] shrink-0 border-r border-[#2E3E4B]/50 no-print">
+    <div className="min-h-screen w-full flex bg-[#F3F2EE] text-[#0B1014] overflow-x-clip">
+      {/* Desktop Sidebar — Pinned 100vh Obsidian Navigation Rail */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-[#0B1014] text-[#EEF4FA] shrink-0 border-r border-[#2E3E4B]/50 no-print">
         <div className="h-14 px-4 flex items-center border-b border-[#2E3E4B]/45">
           <Link to="/" className="flex items-center">
             <ObraZeroLogo variant="dark" size="sm" />
@@ -158,7 +158,7 @@ export function AppLayout() {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Quiet 52px Architectural Header Bar */}
-        <header className="sticky top-0 z-30 bg-[#F3F2EE]/95 backdrop-blur-sm border-b border-[#0B1014]/10 px-6 lg:px-8 h-[52px] flex items-center justify-between gap-4 no-print">
+        <header className="sticky top-0 z-30 bg-[#F3F2EE]/95 backdrop-blur-sm border-b border-[#0B1014]/10 px-4 sm:px-6 xl:px-8 h-[52px] flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -206,7 +206,7 @@ export function AppLayout() {
           </div>
         )}
 
-        <main className="flex-1 px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-6 xl:px-8 py-5 max-w-[1440px] w-full mx-auto min-w-0">
           <Suspense
             fallback={
               <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs font-mono-tech text-[#5C6B78]">
