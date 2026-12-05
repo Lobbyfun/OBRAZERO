@@ -1,5 +1,5 @@
 import { Schema, type Part } from 'firebase/ai';
-import { generateStructuredWithGemini, isAiLogicAvailable } from './geminiClient';
+import { generateStructuredWithGemini, isAiLogicAvailable, probeOpenAiProxy } from './geminiClient';
 import { assessPdfOcrRequirement } from '@/core/engine/ocrService';
 import { validateUploadedDocumentFile } from '@/core/engine/securityGuard';
 import { parseAecXlsx } from '@/core/engine/xlsxParser';
@@ -141,6 +141,7 @@ export async function extractDocumentItems(params: {
     };
   }
 
+  await probeOpenAiProxy();
   const shouldUseAi = (params.preferAi ?? true) && isAiLogicAvailable();
 
   if (shouldUseAi) {

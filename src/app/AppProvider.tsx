@@ -13,7 +13,7 @@ import {
   persistShieldInspection,
   saveLocalWorkspace,
 } from '@/core/firebase/firestore';
-import { isAiLogicAvailable } from '@/core/ai/geminiClient';
+import { getActiveAiModelName, isAiLogicAvailable, probeOpenAiProxy } from '@/core/ai/geminiClient';
 import { buildInitialDemoAuditState, DEFAULT_DEMO_PROJECT_ID } from '@/core/demo/sampleData';
 import type {
   ActionItem,
@@ -88,7 +88,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     async function bootstrap() {
       const appCheckActive = initFirebaseAppCheck();
-      const session = await ensureDemoAuth();
+      const [session] = await Promise.all([ensureDemoAuth(), probeOpenAiProxy(true)]);
       if (!active) return;
 
       setAuthWarning(session.warning);
@@ -97,7 +97,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         aiLogicAvailable: isAiLogicAvailable(),
         authMode: session.mode,
         uid: session.uid,
-        modelName: getGeminiModelName(),
+        modelName: getActiveAiModelName(),
         appCheckActive,
       });
 

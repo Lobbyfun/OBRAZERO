@@ -1,7 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Schema } from 'firebase/ai';
 import { ExternalLink, Loader2, Send, ShieldAlert } from 'lucide-react';
-import { generateStructuredWithGemini, isAiLogicAvailable } from '@/core/ai/geminiClient';
+import {
+  generateStructuredWithGemini,
+  getActiveAiModelName,
+  isAiLogicAvailable,
+  probeOpenAiProxy,
+} from '@/core/ai/geminiClient';
 import { executeGroundedRagQuery, type RagQueryOutput } from '@/core/engine/ragPipeline';
 import type { NormalizedLineItem, ProjectAuditContext } from '@/core/engine/types';
 import type { ZeroAuditRun } from '@/types/domain';
@@ -35,6 +40,18 @@ export function RagConsultantPanel({ run, context }: RagConsultantPanelProps) {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RagQueryOutput | null>(null);
+  const [liveAiLabel, setLiveAiLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void probeOpenAiProxy(true).then(() => {
+      if (!active) return;
+      setLiveAiLabel(isAiLogicAvailable() ? getActiveAiModelName() : null);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const projectItems: NormalizedLineItem[] = useMemo(() => {
     if (!run) return [];
@@ -59,7 +76,9 @@ export function RagConsultantPanel({ run, context }: RagConsultantPanelProps) {
 
     setLoading(true);
     try {
+      await probeOpenAiProxy(true);
       const useLiveAi = isAiLogicAvailable();
+      setLiveAiLabel(useLiveAi ? getActiveAiModelName() : null);
       const output = await executeGroundedRagQuery({
         query: q,
         context,
@@ -100,7 +119,7 @@ export function RagConsultantPanel({ run, context }: RagConsultantPanelProps) {
           </h2>
         </div>
         <span className="font-mono-tech text-[11px] text-[#5C6B78]">
-          Citas validadas contra biblioteca oficial · Defensa anti-inyección activa
+          {liveAiLabel ? `IA activa: ${liveAiLabel}` : 'Motor determinista grounded'} · Defensa anti-inyección activa
         </span>
       </div>
 

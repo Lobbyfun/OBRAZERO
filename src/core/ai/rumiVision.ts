@@ -1,5 +1,5 @@
 import { Schema } from 'firebase/ai';
-import { generateStructuredWithGemini, isAiLogicAvailable } from './geminiClient';
+import { generateStructuredWithGemini, isAiLogicAvailable, probeOpenAiProxy } from './geminiClient';
 import {
   buildShieldFinding,
   enforceShieldSafetyGuardrails,
@@ -81,6 +81,7 @@ export async function runShieldAnalysis(params: {
   const startedAt = performance.now();
   const inspectionId = createId('insp');
 
+  await probeOpenAiProxy();
   const canUseGemini = isAiLogicAvailable();
 
   if (canUseGemini) {
