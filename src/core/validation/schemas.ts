@@ -15,16 +15,34 @@ export const CanonicalUnitSchema = z.enum([
 ]);
 
 export const AiExtractedItemSchema = z.object({
-  code: z.string().trim().max(40).optional().default(''),
+  code: z
+    .string()
+    .trim()
+    .max(40)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? ''),
   name: z.string().trim().min(2).max(200),
-  description: z.string().trim().max(400).optional().default(''),
+  description: z
+    .string()
+    .trim()
+    .max(400)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? ''),
   quantity: z.number().finite().nonnegative(),
   unit: z.string().trim().min(1).max(32),
   unitPrice: z.number().finite().nonnegative().nullable().optional(),
   page: z.number().int().positive().nullable().optional(),
   row: z.number().int().positive().nullable().optional(),
   excerpt: z.string().trim().min(2).max(500),
-  confidence: z.number().min(0).max(1).optional().default(0.85),
+  confidence: z
+    .number()
+    .min(0)
+    .max(1)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? 0.85),
 });
 
 export const AiExtractionResponseSchema = z.object({

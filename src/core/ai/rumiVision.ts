@@ -83,6 +83,7 @@ export async function runShieldAnalysis(params: {
 
   await probeOpenAiProxy();
   const canUseGemini = isAiLogicAvailable();
+  let aiFallbackNote = '';
 
   if (canUseGemini) {
     let base64Data = '';
@@ -124,69 +125,60 @@ ${JSON.stringify(params.questionnaire, null, 2)}
       ],
     });
 
-    if (!aiResp.ok) {
-      return {
-        ok: false,
-        message: `No se pudo completar el análisis visual en Obra Shield: ${aiResp.message}`,
-        retryable: aiResp.retryable,
-      };
+    if (aiResp.ok) {
+      const validated = safeParseJsonWithSchema(aiResp.text, AiShieldObservationSchema);
+      if (validated.ok) {
+        const { observation, danger } = enforceShieldSafetyGuardrails(
+          {
+            ...validated.data,
+            normativeIds: validated.data.normativeIds ?? [],
+          },
+          params.questionnaire,
+        );
+        const finding = buildShieldFinding({
+          ownerUid: params.ownerUid,
+          projectId: params.projectId,
+          inspectionId,
+          title: params.title,
+          photoName: params.photoName,
+          photoPreviewUrl: params.photoPreviewUrl,
+          questionnaire: params.questionnaire,
+          observation,
+        });
+
+        const inspection: ShieldInspection = {
+          id: inspectionId,
+          ownerUid: params.ownerUid,
+          projectId: params.projectId,
+          title: params.title,
+          photoName: params.photoName,
+          photoPreviewUrl: params.photoPreviewUrl,
+          isSyntheticSample: Boolean(params.syntheticPreset),
+          questionnaire: params.questionnaire,
+          observation,
+          immediateDangerTriggered: danger.triggered,
+          emergencyBannerMessage: danger.bannerMessage,
+          findingId: finding.id,
+          engineUsed: 'gemini-ai-logic',
+          durationMs: Math.round(performance.now() - startedAt),
+          createdAt: new Date().toISOString(),
+        };
+
+        return { ok: true, inspection, finding };
+      }
+      aiFallbackNote =
+        ' (La respuesta visual de IA no cumplió el esquema estricto; se aplicó el protocolo preventivo determinista).';
+    } else {
+      aiFallbackNote = ` (IA externa temporalmente no disponible: ${aiResp.message} — se aplicó el protocolo preventivo determinista).`;
     }
-
-    const validated = safeParseJsonWithSchema(aiResp.text, AiShieldObservationSchema);
-    if (!validated.ok) {
-      return {
-        ok: false,
-        message: `La evaluación no cumplió el formato de seguridad requerido: ${validated.error}`,
-        retryable: true,
-      };
-    }
-
-    const { observation, danger } = enforceShieldSafetyGuardrails(
-      {
-        ...validated.data,
-        normativeIds: validated.data.normativeIds ?? [],
-      },
-      params.questionnaire,
-    );
-    const finding = buildShieldFinding({
-      ownerUid: params.ownerUid,
-      projectId: params.projectId,
-      inspectionId,
-      title: params.title,
-      photoName: params.photoName,
-      photoPreviewUrl: params.photoPreviewUrl,
-      questionnaire: params.questionnaire,
-      observation,
-    });
-
-    const inspection: ShieldInspection = {
-      id: inspectionId,
-      ownerUid: params.ownerUid,
-      projectId: params.projectId,
-      title: params.title,
-      photoName: params.photoName,
-      photoPreviewUrl: params.photoPreviewUrl,
-      isSyntheticSample: Boolean(params.syntheticPreset),
-      questionnaire: params.questionnaire,
-      observation,
-      immediateDangerTriggered: danger.triggered,
-      emergencyBannerMessage: danger.bannerMessage,
-      findingId: finding.id,
-      engineUsed: 'gemini-ai-logic',
-      durationMs: Math.round(performance.now() - startedAt),
-      createdAt: new Date().toISOString(),
-    };
-
-    return { ok: true, inspection, finding };
   }
 
-  // Honest, transparent local mode when Firebase AI Logic is not yet configured in .env
-  // NEVER disguises a deterministic template as real Gemini vision output!
+  // Honest, transparent deterministic fallback when external AI is unconfigured or hits quota/rate limit
   const baseLocalObservation: ShieldObservationResult = params.syntheticPreset
     ? {
         ...params.syntheticPreset.localVerifiedObservation,
         confidenceNote:
-          'Caso de referencia evaluado con criterios preventivos y protocolo de seguridad en obra.',
+          `Caso de referencia evaluado con criterios preventivos y protocolo de seguridad en obra.${aiFallbackNote}`,
       }
     : {
         visibleObservations: [

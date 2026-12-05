@@ -21,14 +21,20 @@ export interface GeminiCallError {
   retryable: boolean;
 }
 
-let openAiProxyStatus: { configured: boolean; model: string; checkedAt: number } = {
+let openAiProxyStatus: {
+  configured: boolean;
+  provider: 'openai' | 'gemini' | 'none';
+  model: string;
+  checkedAt: number;
+} = {
   configured: false,
+  provider: 'none',
   model: 'gpt-4o-mini',
   checkedAt: 0,
 };
 
 /**
- * Consulta al proxy local de servidor (/api/ai/status) si existe OPENAI_API_KEY en .env,
+ * Consulta al proxy de servidor (/api/ai/status) si existe OPENAI_API_KEY o GEMINI_API_KEY,
  * sin exponer jamás la clave secreta en el navegador.
  */
 export async function probeOpenAiProxy(force = false): Promise<boolean> {
@@ -44,23 +50,28 @@ export async function probeOpenAiProxy(force = false): Promise<boolean> {
   try {
     const res = await fetch('/api/ai/status', { cache: 'no-store' });
     if (!res.ok) {
-      openAiProxyStatus = { configured: false, model: 'gpt-4o-mini', checkedAt: now };
+      openAiProxyStatus = { configured: false, provider: 'none', model: 'gpt-4o-mini', checkedAt: now };
       return false;
     }
     const contentType = res.headers.get('content-type') ?? '';
     if (!contentType.includes('application/json')) {
-      openAiProxyStatus = { configured: false, model: 'gpt-4o-mini', checkedAt: now };
+      openAiProxyStatus = { configured: false, provider: 'none', model: 'gpt-4o-mini', checkedAt: now };
       return false;
     }
-    const data = (await res.json()) as { configured?: boolean; model?: string };
+    const data = (await res.json()) as {
+      configured?: boolean;
+      provider?: 'openai' | 'gemini' | 'none';
+      model?: string;
+    };
     openAiProxyStatus = {
       configured: Boolean(data.configured),
+      provider: data.provider ?? 'none',
       model: data.model || 'gpt-4o-mini',
       checkedAt: now,
     };
     return openAiProxyStatus.configured;
   } catch {
-    openAiProxyStatus = { configured: false, model: 'gpt-4o-mini', checkedAt: now };
+    openAiProxyStatus = { configured: false, provider: 'none', model: 'gpt-4o-mini', checkedAt: now };
     return false;
   }
 }
@@ -71,7 +82,8 @@ export function isAiLogicAvailable(): boolean {
 
 export function getActiveAiModelName(): string {
   if (openAiProxyStatus.configured) {
-    return `OpenAI ${openAiProxyStatus.model}`;
+    const prefix = openAiProxyStatus.provider === 'gemini' ? 'Gemini' : 'OpenAI';
+    return `${prefix} ${openAiProxyStatus.model}`;
   }
   return getGeminiModelName();
 }

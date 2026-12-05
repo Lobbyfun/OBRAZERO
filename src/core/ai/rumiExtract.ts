@@ -142,7 +142,11 @@ export async function extractDocumentItems(params: {
   }
 
   await probeOpenAiProxy();
-  const shouldUseAi = (params.preferAi ?? true) && isAiLogicAvailable();
+  // Arquitectura híbrida: cuando el parser determinista ya extrae filas tabulares limpias (>= 2 partidas)
+  // de PDF/XLSX/CSV, preservamos esa lectura exacta al 100 % (sin latencia ni truncamiento de tokens).
+  // Si el documento viene en prosa libre o con estructura no tabular (< 2 partidas), OpenAI/Gemini rescata la extracción.
+  const needsAiRescue = deterministicItems.length < 2 && Boolean(extractedTextForAi.trim() || isPdf);
+  const shouldUseAi = (params.preferAi ?? true) && isAiLogicAvailable() && needsAiRescue;
 
   if (shouldUseAi) {
     const parts: Part[] = [];

@@ -85,9 +85,25 @@ export function RagConsultantPanel({ run, context }: RagConsultantPanelProps) {
         projectItems,
         aiExplainer: useLiveAi
           ? async ({ sanitizedQuery, fragments }) => {
+              const allowedNormIds = Array.from(
+                new Set(
+                  fragments
+                    .map((f) =>
+                      f.sourceType === 'norma_oficial'
+                        ? f.id
+                        : f.sourceType === 'catalogo_metrados'
+                          ? 'MVCS-RD-073-2010'
+                          : null,
+                    )
+                    .filter((id): id is string => Boolean(id)),
+                ),
+              );
+
               const resp = await generateStructuredWithGemini({
-                systemInstruction:
-                  'Eres el consultor técnico RAG de OBRA ZERO. Responde únicamente usando los fragmentos oficiales y del proyecto proporcionados. Prohibido inventar normas, artículos o cifras. Devuelve JSON con explanation y citedNormIds.',
+                systemInstruction: `Eres el consultor técnico RAG de OBRA ZERO para ingeniería civil peruana.
+Responde en español técnico, claro y conciso (máximo 5 líneas) usando ÚNICAMENTE los fragmentos verificados adjuntos.
+Prohibido inventar normas, artículos, precios o cifras.
+Para el arreglo "citedNormIds" utiliza EXCLUSIVAMENTE identificadores exactos de esta lista permitida: ${JSON.stringify(allowedNormIds)}.`,
                 parts: [
                   {
                     text: `Consulta del ingeniero: ${sanitizedQuery}\n\nFragmentos verificados:\n${fragments
@@ -98,8 +114,19 @@ export function RagConsultantPanel({ run, context }: RagConsultantPanelProps) {
                 responseSchema: RAG_AI_SCHEMA,
               });
               if (!resp.ok) throw new Error(resp.message);
-              const parsed = JSON.parse(resp.text) as { explanation: string; citedNormIds: string[] };
-              return parsed;
+              const parsed = JSON.parse(resp.text) as {
+                explanation?: string;
+                citedNormIds?: string[];
+              };
+              if (!parsed.explanation || typeof parsed.explanation !== 'string') {
+                throw new Error('Respuesta RAG incompleta del modelo.');
+              }
+              return {
+                explanation: parsed.explanation,
+                citedNormIds: Array.isArray(parsed.citedNormIds)
+                  ? parsed.citedNormIds
+                  : allowedNormIds,
+              };
             }
           : undefined,
       });

@@ -227,8 +227,10 @@ obra-zero/
 │   │   └── rules/                      # Catálogo OE.1–OE.5 y guardrails de Obra Shield
 │   ├── components/                     # NormaMetradosPanel, RagConsultantPanel, EvidenceDrawer, RfiModal
 │   └── modules/                        # Landing, Dashboard, ZeroPage, ShieldPage, Reports, Evidence
+├── api/                                # Funciones serverless seguras (OpenAI / Gemini proxy en Vercel)
 ├── tests/                              # 8 suites Vitest (35 pruebas + benchmark independiente)
 ├── documentos_obra/                    # Dossier ejecutivo PDF, informe V2 y caso real Ate Vitarte
+├── vercel.json                         # Enrutamiento SPA + funciones serverless /api/*
 └── firestore.rules                     # Reglas de seguridad con RBAC y separación organizacional
 ```
 
@@ -246,28 +248,33 @@ npm run dev
 ```
 Abre **http://localhost:5173/** — entrada directa sin barrera de login hacia la portada y la mesa técnica de **Auditoría Zero**.
 
-### 2. Habilitar Inteligencia Artificial en vivo (Gemini vía Firebase AI Logic)
-Copia `.env.example` a `.env` y completa tus credenciales públicas de Firebase Web App (la clave de Gemini **nunca** se expone en el cliente; opera a través de Firebase AI Logic / App Check):
+### 2. Habilitar Inteligencia Artificial en vivo (OpenAI o Gemini — 100 % del lado del servidor)
+Copia `.env.example` a `.env` y agrega tu API key **sin prefijo `VITE_`** (las claves corren únicamente en el proxy de servidor en local y en las funciones serverless `api/ai/*` en Vercel, nunca en el navegador):
 
 ```bash
 cp .env.example .env
 ```
 ```env
-VITE_FIREBASE_API_KEY=tu_api_key
-VITE_FIREBASE_AUTH_DOMAIN=tu_proyecto.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=tu_proyecto_id
-VITE_FIREBASE_STORAGE_BUCKET=tu_proyecto.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=tu_sender_id
-VITE_FIREBASE_APP_ID=tu_app_id
-VITE_GEMINI_MODEL=gemini-2.5-flash
-```
-> Sin `.env`, el sistema continúa operando 100 % con el **motor determinista V2.0**, el **parser PDF/XLSX/CSV** y la **síntesis RAG sobre fuentes oficiales**.
+# Opción 1: OpenAI (GPT-4o / GPT-4o-mini)
+OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-4o-mini
 
-### 3. Pruebas y compilación de producción
+# Opción 2: Google AI Studio — Gemini 2.5 Flash (capa gratuita; también actúa como respaldo automático)
+GEMINI_API_KEY=AIza...
+GEMINI_MODEL=gemini-2.5-flash
+```
+> Sin `.env`, el sistema continúa operando 100 % con el **motor determinista V2.0**, el **parser PDF/XLSX/CSV** y la **síntesis RAG sobre fuentes oficiales**. Si una API externa alcanza límite de cuota (`429`), el sistema conmuta automáticamente sin interrumpir la auditoría.
+
+### 3. Despliegue público en producción (Vercel — 2 minutos)
+1. Importa este repositorio en [vercel.com/new](https://vercel.com/new) (`Framework: Vite`, ya configurado en [`vercel.json`](./vercel.json)).
+2. En **Settings → Environment Variables**, agrega `OPENAI_API_KEY` (y opcionalmente `OPENAI_MODEL=gpt-4o-mini` o `GEMINI_API_KEY`).
+3. Haz clic en **Deploy** — el frontend y los endpoints seguros `/api/ai/status` y `/api/ai/structured` quedan activos con HTTPS listos para evaluación.
+
+### 4. Pruebas y compilación de producción
 ```bash
 npm run typecheck   # Validación estricta TypeScript
 npm test            # 35 pruebas automatizadas + benchmark independiente
-npm run build       # Bundle listo en dist/ para Vercel, Cloudflare Pages o Firebase Hosting
+npm run build       # Bundle listo en dist/ (0 warnings)
 ```
 
 ---
