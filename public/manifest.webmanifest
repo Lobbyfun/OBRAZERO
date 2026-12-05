@@ -1,0 +1,17 @@
+{
+  "name": "OBRA ZERO — Construcción segura e inteligente",
+  "short_name": "OBRA ZERO",
+  "description": "Construcción segura e inteligente: auditoría documental trazable y prevención visual en obra.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1014",
+  "theme_color": "#EE690B",
+  "icons": [
+    {
+      "src": "/icons/favicon.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

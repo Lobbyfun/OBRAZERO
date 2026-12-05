@@ -1,0 +1,30 @@
+﻿codigo,partida,unidad,cantidad,precio_unitario,parcial
+1.1.1.1,Caseta de guardiania provisional,m2,5.76,145.00,835.20
+1.1.1.2,Cerco perimetrico de palos de eucalipto con malla arpillera,m2,119.09,24.50,2917.70
+1.1.2.1,Agua para la construccion,glb,1.00,650.00,650.00
+1.1.2.2,Desague para la construccion,glb,1.00,480.00,480.00
+1.1.2.3,Energia electrica provisional,glb,1.00,590.00,590.00
+1.1.3.1,"Trazo, niveles y replanteo preliminar",m2,79.88,4.80,383.42
+1.1.3.2,Transporte de materiales y equipo de obra,glb,1.00,1450.00,1450.00
+2.1.1.1,Excavacion de zanjas para cimientos,m3,35.53,46.00,1634.38
+2.1.2.1,Relleno con material propio compactado,m3,5.72,34.00,194.48
+2.1.3,Nivelacion interior y apisonado manual,m2,68.37,12.50,854.63
+2.1.4,Eliminacion de material excedente,m3,42.17,38.00,1602.46
+2.2.1,Cimientos corridos mezcla 1:10 + 30% PG,m3,23.38,268.00,6265.84
+2.2.2.1,Concreto 1:8 + 25% PM para sobrecimientos,m3,4.36,315.00,1373.40
+2.2.2.2,Encofrado y desencofrado normal para sobrecimientos,m2,58.36,54.00,3151.44
+2.2.3,Falsopiso mezcla 1:8 espesor 0.10 m,m2,68.37,48.00,3281.76
+2.3.1.1,Concreto en columnas f'c=175 kg/cm2,m3,4.12,395.00,1627.40
+2.3.1.2,Encofrado y desencofrado normal en columnas,m2,65.21,64.00,4173.44
+2.3.1.3,Acero fy=4200 kg/cm2 en columnas,kg,526.72,5.80,3054.98
+2.3.2.1,Concreto en vigas f'c=175 kg/cm2,m3,4.33,395.00,1710.35
+2.3.2.2,Encofrado y desencofrado normal en vigas,m2,28.34,68.00,1927.12
+2.3.2.3,Acero fy=4200 kg/cm2 en vigas,kg,628.20,5.80,3643.56
+2.3.3.1,Concreto en losas aligeradas f'c=175 kg/cm2,m3,4.65,385.00,1790.25
+2.3.3.2,Encofrado y desencofrado normal en losas aligeradas,m2,51.67,56.00,2893.52
+2.3.3.3,Acero fy=4200 kg/cm2 en losas aligeradas,kg,281.48,5.80,1632.58
+2.3.3.4,Ladrillo hueco de arcilla 15x30x30 cm para techo aligerado,und,431,3.90,1680.90
+2.3.4.1,Concreto en escaleras f'c=175 kg/cm2,m3,1.79,410.00,733.90
+2.3.4.2,Encofrado y desencofrado normal en escaleras,m2,5.42,74.00,401.08
+2.3.4.3,Acero fy=4200 kg/cm2 en escaleras,kg,114.99,5.80,666.94
+2.4.1,Juntas de dilatacion de 1 pulgada,ml,5.96,26.00,154.96

@@ -1,0 +1,8 @@
+codigo,partida,descripcion,unidad,cantidad_requerida,ubicacion_ref
+01.01,Puertas de madera,"Puertas de madera contraplacada de cedro 0.90 x 2.10 m incluye marco y bisagras",und,20,"Sección 1.1 — Carpintería de madera (Plano A-02)"
+01.02,Ventanas de aluminio,"Ventanas de aluminio anodizado serie 25 con vidrio templado 6 mm",und,12,"Sección 1.2 — Carpintería metálica (Plano A-03)"
+01.03,Luminarias LED 18W,"Luminarias LED empotradas 18W luz neutra 4000K IP44",und,30,"Sección 1.3 — Instalaciones eléctricas (Plano IE-01)"
+02.01,Tarrajeo frotachado en muros,"Tarrajeo frotachado en muros interiores mezcla cemento-arena 1:5 espesor 1.5 cm",m2,185.50,"Sección 2.1 — Revoques y enlucidos (Plano A-04)"
+02.02,Pintura látex satinado,"Pintura látex satinado lavable dos manos sobre imprimante en muros interiores",m2,185.50,"Sección 2.2 — Acabados de pintura (Plano A-04)"
+03.01,Cerámico antideslizante 45x45,"Piso cerámico antideslizante 45 x 45 cm alto tránsito en baños y cocina",m2,42.00,"Sección 3.1 — Pisos y pavimentos (Plano A-05)"
+04.01,Cisterna prefabricada 2500L,"Cisterna prefabricada de polietileno 2,500 L con kit de válvulas y flotador",und,1,"Sección 4.1 — Instalaciones sanitarias (Plano IS-01)"

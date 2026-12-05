@@ -1,0 +1,10 @@
+﻿codigo,partida,unidad,cantidad_presupuestada,precio_unitario,parcial
+"01.01","Concreto premezclado f'c=280 kg/cm2 en columnas y placas","m3","128","420.00","53760.00"
+"01.02","Acero de refuerzo corrugado fy=4200 kg/cm2 grado 60","kg","16250","5.40","87750.00"
+"01.03","Encofrado y desencofrado normal en vigas y losas","m2","420","62.00","26040.00"
+"02.01","Muro de ladrillo King Kong 18 huecos aparejo de soga","m2","285","84.50","24082.50"
+"02.02","Tarrajeo primario y frotachado en muros interiores e=1.5cm","m2","620","36.00","22320.00"
+"02.03","Impermeabilizante elastomerico en azotea dos capas","gal","26","135.00","3510.00"
+"03.01","Puertas contraplacadas de madera cedro 0.90x2.10m","und","34","520.00","17680.00"
+"03.02","Porcelanato rectificado 60x60 cm alto transito","m2","410","118.00","48380.00"
+"04.01","Luminarias LED panel empotrable 24W 4000K","und","96","78.00","7488.00"

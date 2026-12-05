@@ -1,0 +1,7 @@
+codigo,partida,descripcion,unidad,cantidad_presupuestada,precio_unitario,subtotal
+01.01,Puertas de madera,"Suministro e instalación de puerta de madera contraplacada cedro 0.90 x 2.10 m",und,15,450.00,6750.00
+01.02,Ventanas de aluminio,"Ventana de aluminio anodizado con vidrio templado 6 mm instalada",und,10,680.00,6800.00
+01.03,Luminarias LED 18W,"Luminaria LED empotrada 18W luz neutra con driver",und,30,85.00,2550.00
+02.01,Tarrajeo frotachado en muros,"Tarrajeo frotachado en muros interiores mortero 1:5 e=1.5 cm",m2,185.50,38.00,7049.00
+02.02,Pintura látex satinado,"Pintura látex satinado lavable (suministro por galón)",gal,18,95.00,1710.00
+03.01,Cerámico antideslizante 45x45,"Enchape de piso cerámico antideslizante 45 x 45 cm",m2,48.00,72.00,3456.00

@@ -1,0 +1,39 @@
+﻿codigo_oe,partida,unidad,cantidad,precio_unitario_S,parcial_S
+OE.1.1.1.3,Caseta de guardiania provisional,m2,5.76,145.00,835.20
+OE.1.1.1.7,Cerco perimetrico de palos de eucalipto con malla arpillera,m2,119.09,24.50,2917.70
+OE.1.1.2.1,Agua para la construccion,glb,1.00,650.00,650.00
+OE.1.1.2.2,Desague para la construccion,glb,1.00,480.00,480.00
+OE.1.1.2.3,Energia electrica provisional,glb,1.00,590.00,590.00
+OE.1.1.9.1,"Trazo, niveles y replanteo preliminar",m2,79.88,4.80,383.42
+OE.1.1.7,Movilizacion y transporte de materiales y equipo de obra,glb,1.00,1450.00,1450.00
+OE.1.2.1,"Seguridad y salud: Plan PSST, EPI, EPC y senalizacion (G.050)",glb,1.00,2450.00,2450.00
+OE.1.2.2,Recursos para respuestas ante emergencias en SST (G.050),glb,1.00,800.00,800.00
+OE.2.1.2.1,Excavacion de zanjas para cimientos,m3,35.53,46.00,1634.38
+OE.2.1.4.1,Relleno con material propio compactado,m3,5.72,34.00,194.48
+OE.2.1.5,Nivelacion interior y apisonado manual,m2,68.37,12.50,854.63
+OE.2.1.6,Eliminacion de material excedente (factor esponj. 1.25),m3,37.26,38.00,1415.88
+OE.2.2.1,Cimientos corridos mezcla 1:10 + 30% PG (metrado conciliado),m3,13.48,268.00,3612.64
+OE.2.2.6.1,Concreto 1:8 + 25% PM para sobrecimientos,m3,4.36,315.00,1373.40
+OE.2.2.6.2,Encofrado y desencofrado normal para sobrecimientos,m2,58.36,54.00,3151.44
+OE.2.2.9,Falsopiso mezcla 1:8 espesor 0.10 m,m2,68.37,48.00,3281.76
+OE.2.3.7.1,Concreto en columnas f'c=210 kg/cm2 (RNE E.060),m3,4.12,430.00,1771.60
+OE.2.3.7.2,Encofrado y desencofrado normal en columnas,m2,65.21,64.00,4173.44
+OE.2.3.7.3,Acero fy=4200 kg/cm2 en columnas (Hoja Fierro conciliada),kg,321.47,5.80,1864.53
+OE.2.3.8.1,Concreto en vigas f'c=210 kg/cm2 (RNE E.060),m3,4.33,430.00,1861.90
+OE.2.3.8.2,Encofrado y desencofrado normal en vigas,m2,28.34,68.00,1927.12
+OE.2.3.8.3,Acero fy=4200 kg/cm2 en vigas,kg,628.20,5.80,3643.56
+OE.2.3.9.2.1,Concreto en losas aligeradas f'c=210 kg/cm2 (RNE E.060),m3,4.65,420.00,1953.00
+OE.2.3.9.2.2,Encofrado y desencofrado normal en losas aligeradas,m2,51.67,56.00,2893.52
+OE.2.3.9.2.3,Acero fy=4200 kg/cm2 en losas aligeradas,kg,281.48,5.80,1632.58
+OE.2.3.9.2.4,Ladrillo hueco de arcilla 15x30x30 cm para techo aligerado,und,431,3.90,1680.90
+OE.2.3.10.1,Concreto en escaleras f'c=210 kg/cm2 (RNE E.060),m3,1.79,445.00,796.55
+OE.2.3.10.2,Encofrado y desencofrado normal en escaleras,m2,5.42,74.00,401.08
+OE.2.3.10.3,Acero fy=4200 kg/cm2 en escaleras,kg,114.99,5.80,666.94
+OE.2.6.1,Juntas de dilatacion de 1 pulgada (codificacion oficial OE),ml,5.96,26.00,154.96
+
+,COSTO DIRECTO (CD),,,,51496.62
+,GASTOS GENERALES (10%),,,,5149.66
+,UTILIDAD (8%),,,,4119.73
+,SUBTOTAL,,,,60766.01
+,IGV (18%),,,,10937.88
+,PRESUPUESTO TOTAL (INC. IGV),,,,71703.89

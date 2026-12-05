@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+:root {
+  /* Official OBRA ZERO Brand Palette (from team palette sheet) */
+  --obra-orange: #ee690b;
+  --obra-copper: #83371d;
+  --obra-umber: #4b332e;
+  --obra-ink: #0b1014;
+  --obra-slate: #2e3e4b;
+  --obra-ice: #bbd3eb;
+
+  /* Light Workbench Surfaces (Warm Architectural Drafting Paper + Structural Steel) */
+  --bg-page: #f3f2ee;
+  --bg-surface: #ffffff;
+  --bg-raised: #eae8e2;
+  --border-hairline: rgba(11, 16, 20, 0.11);
+  --border-strong: rgba(46, 62, 75, 0.26);
+  --text-primary: #0b1014;
+  --text-secondary: #2e3e4b;
+  --text-muted: #5c6b78;
+
+  /* Dark Structural Surfaces */
+  --ink-deep: #070a0d;
+  --ink-page: #0b1014;
+  --ink-card: #11181f;
+  --ink-raised: #1a242e;
+  --ink-hairline: rgba(187, 211, 235, 0.12);
+  --ink-primary: #eef4fa;
+  --ink-secondary: #bbd3eb;
+  --ink-muted: #7f95ab;
+
+  /* Semantics */
+  --accent: #ee690b;
+  --accent-hover: #c95606;
+  --sem-positive: #16a34a;
+  --sem-warning: #ee690b;
+  --sem-negative: #dc2626;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-primary);
+    background-color: var(--bg-page);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 500;
+  }
+
+  code, pre, kbd, .font-mono-tech {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--obra-orange);
+    outline-offset: 2px;
+  }
+}
+
+/* Signature drafting citation tag (OBRA ZERO Technical Blueprint Tag) */
+.cite-tag {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  color: #2e3e4b;
+  background-color: #f3f2ee;
+  border: 1px solid rgba(11, 16, 20, 0.14);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cite-tag-dark {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  color: #bbd3eb;
+  background-color: #16202a;
+  border: 1px solid rgba(187, 211, 235, 0.18);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Keycap for keyboard shortcuts */
+.keycap {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  color: #2e3e4b;
+  background-color: #eef3f8;
+  border: 1px solid rgba(46, 62, 75, 0.24);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.motion-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.motion-line {
+  display: block;
+  will-change: transform, opacity;
+}
+
+.btn-press {
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.btn-press:active {
+  transform: scale(0.98);
+}
+
+.cta-arrow {
+  transition: transform 160ms var(--ease-out);
+}
+.group:hover .cta-arrow {
+  transform: translateX(3px);
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.drafting-grid-dark {
+  background-color: #0b1014;
+  background-image:
+    linear-gradient(to right, rgba(187, 211, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(187, 211, 235, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-container {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}

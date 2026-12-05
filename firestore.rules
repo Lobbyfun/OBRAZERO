@@ -1,0 +1,126 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerUid) {
+      return isSignedIn() && request.auth.uid == ownerUid;
+    }
+
+    function userRole() {
+      return isSignedIn() && request.auth.token.role is string
+        ? request.auth.token.role
+        : 'ingeniero_responsable';
+    }
+
+    function canWriteOperational() {
+      return userRole() in ['administrador', 'ingeniero_responsable', 'auditor'];
+    }
+
+    function canReviewFindings() {
+      return userRole() in ['administrador', 'ingeniero_responsable', 'auditor', 'supervisor'];
+    }
+
+    function matchesOrganization(orgId) {
+      return !(orgId is string)
+        || !(request.auth.token.organizationId is string)
+        || request.auth.token.organizationId == orgId
+        || userRole() == 'administrador';
+    }
+
+    function isValidCreate() {
+      return isSignedIn()
+        && canWriteOperational()
+        && request.resource.data.ownerUid is string
+        && request.resource.data.ownerUid == request.auth.uid
+        && matchesOrganization(request.resource.data.organizationId);
+    }
+
+    function isValidUpdate() {
+      return isOwner(resource.data.ownerUid)
+        && matchesOrganization(resource.data.organizationId)
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    // Perfil de identidad del usuario
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Organizaciones y miembros (control de separación multi-organización V2.0)
+    match /organizations/{orgId} {
+      allow read: if isSignedIn() && matchesOrganization(orgId);
+      allow write: if isSignedIn() && userRole() == 'administrador' && matchesOrganization(orgId);
+    }
+
+    // Proyectos de obra
+    match /projects/{projectId} {
+      allow read: if isOwner(resource.data.ownerUid) && matchesOrganization(resource.data.organizationId);
+      allow create: if isValidCreate();
+      allow update: if isValidUpdate() && canWriteOperational();
+      allow delete: if isOwner(resource.data.ownerUid) && userRole() in ['administrador', 'ingeniero_responsable'];
+    }
+
+    // Metadatos de documentos analizados en OBRA ZERO
+    match /documents/{documentId} {
+      allow read: if isOwner(resource.data.ownerUid) && matchesOrganization(resource.data.organizationId);
+      allow create: if isValidCreate();
+      allow update: if isValidUpdate() && canWriteOperational();
+      allow delete: if isOwner(resource.data.ownerUid) && canWriteOperational();
+    }
+
+    // Ejecuciones de auditoría V2.0 (inmutables salvo revisión)
+    match /audits/{auditId} {
+      allow read: if isOwner(resource.data.ownerUid) && matchesOrganization(resource.data.organizationId);
+      allow create: if isValidCreate();
+      allow update: if isValidUpdate() && canReviewFindings();
+      allow delete: if isOwner(resource.data.ownerUid) && userRole() == 'administrador';
+    }
+
+    // Inspecciones preventivas de OBRA SHIELD
+    match /inspections/{inspectionId} {
+      allow read: if isOwner(resource.data.ownerUid) && matchesOrganization(resource.data.organizationId);
+      allow create: if isValidCreate();
+      allow update: if isValidUpdate() && canReviewFindings();
+      allow delete: if isOwner(resource.data.ownerUid) && canWriteOperational();
+    }
+
+    // Hallazgos trazables (contrato común ZERO + SHIELD)
+    match /findings/{findingId} {
+      allow read: if isOwner(resource.data.ownerUid) && matchesOrganization(resource.data.organizationId);
+      allow create: if isValidCreate();
+      allow update: if isValidUpdate() && canReviewFindings();
+      allow delete: if isOwner(resource.data.ownerUid) && canWriteOperational();
+    }
+
+    // Acciones y solicitudes de aclaración (RFI)
+    match /actions/{actionId} {
+      allow read: if isOwner(resource.data.ownerUid) && matchesOrganization(resource.data.organizationId);
+      allow create: if isSignedIn() && canReviewFindings() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isValidUpdate() && canReviewFindings();
+      allow delete: if isOwner(resource.data.ownerUid) && canWriteOperational();
+    }
+
+    // Informes consolidados
+    match /reports/{reportId} {
+      allow read: if isOwner(resource.data.ownerUid) && matchesOrganization(resource.data.organizationId);
+      allow create: if isValidCreate();
+      allow update: if isValidUpdate() && canWriteOperational();
+      allow delete: if isOwner(resource.data.ownerUid) && canWriteOperational();
+    }
+
+    // Biblioteca normativa oficial verificada (solo lectura desde cliente; escritura bloqueada)
+    match /normative_sources/{sourceId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Denegar por defecto cualquier otra colección no declarada
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

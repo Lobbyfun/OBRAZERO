@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*.local
+.DS_Store
+Thumbs.db
+tsconfig.tsbuildinfo
+RUMINEXO_AI_Manual_de_Desarrollo.docx
