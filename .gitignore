@@ -12,3 +12,7 @@ ui-debug.log
 Thumbs.db
 tsconfig.tsbuildinfo
 RUMINEXO_AI_Manual_de_Desarrollo.docx
+
+.vercel
+.env*
+!.env.example
