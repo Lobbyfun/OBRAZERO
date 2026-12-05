@@ -85,7 +85,7 @@ export async function loadFirestoreWorkspace(uid: string): Promise<WorkspaceSnap
       reports,
     };
   } catch (err) {
-    console.warn('[RUMINEXO Firestore] No se pudo cargar estado remoto:', err);
+    console.warn('[OBRA ZERO Firestore] No se pudo cargar estado remoto:', err);
     return null;
   }
 }
@@ -96,7 +96,7 @@ export async function persistProject(project: Project): Promise<void> {
   try {
     await setDoc(doc(db, 'projects', project.id), stripUndefined(project));
   } catch (err) {
-    console.warn('[RUMINEXO Firestore] Error guardando proyecto:', err);
+    console.warn('[OBRA ZERO Firestore] Error guardando proyecto:', err);
   }
 }
 
@@ -108,7 +108,7 @@ export async function persistFindings(findings: Finding[]): Promise<void> {
       findings.map((finding) => setDoc(doc(db, 'findings', finding.id), stripUndefined(finding))),
     );
   } catch (err) {
-    console.warn('[RUMINEXO Firestore] Error guardando hallazgos:', err);
+    console.warn('[OBRA ZERO Firestore] Error guardando hallazgos:', err);
   }
 }
 
@@ -126,7 +126,7 @@ export async function persistFindingReview(
       updatedAt: new Date().toISOString(),
     });
   } catch (err) {
-    console.warn('[RUMINEXO Firestore] Error actualizando revisión:', err);
+    console.warn('[OBRA ZERO Firestore] Error actualizando revisión:', err);
   }
 }
 
@@ -144,7 +144,7 @@ export async function persistShieldInspection(inspection: ShieldInspection): Pro
     };
     await setDoc(doc(db, 'inspections', inspection.id), stripUndefined(safeInspection));
   } catch (err) {
-    console.warn('[RUMINEXO Firestore] Error guardando inspección SHIELD:', err);
+    console.warn('[OBRA ZERO Firestore] Error guardando inspección SHIELD:', err);
   }
 }
 
@@ -154,7 +154,7 @@ export async function persistActionItem(action: ActionItem): Promise<void> {
   try {
     await setDoc(doc(db, 'actions', action.id), stripUndefined(action));
   } catch (err) {
-    console.warn('[RUMINEXO Firestore] Error guardando acción:', err);
+    console.warn('[OBRA ZERO Firestore] Error guardando acción:', err);
   }
 }
 
@@ -164,6 +164,6 @@ export async function persistReport(report: ConsolidatedReport): Promise<void> {
   try {
     await setDoc(doc(db, 'reports', report.id), stripUndefined(report));
   } catch (err) {
-    console.warn('[RUMINEXO Firestore] Error guardando informe:', err);
+    console.warn('[OBRA ZERO Firestore] Error guardando informe:', err);
   }
 }

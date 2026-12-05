@@ -15,12 +15,10 @@ export function LandingPage() {
 
   return (
     <div ref={pageRef} className="min-h-screen bg-[#F3F2EE] text-[#0B1014]">
-      {/* Dark Obsidian (#0B1014) Hero Scene — Monumental Real Skyscraper Phasing into OBRA ZERO Glyphs */}
-      <div className="relative bg-[#0B1014] text-[#EEF4FA]">
-        <BuildingGlyphCanvas imageSrc="/images/hero-skyscraper.jpg" />
-
+      {/* Dark Obsidian (#0B1014) Hero Scene — Balanced Two-Column Grid with Centered Skyscraper Stage */}
+      <div className="relative bg-[#0B1014] text-[#EEF4FA] overflow-hidden">
         {/* Quiet Top Navigation — Direct Zero-Friction Access */}
-        <header className="relative z-20 border-b border-[#BBD3EB]/12 bg-[#0B1014]/55 backdrop-blur-sm">
+        <header className="relative z-20 border-b border-[#BBD3EB]/12 bg-[#0B1014]/80 backdrop-blur-sm">
           <div className="max-w-[1280px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
             <Link to="/" className="flex items-center">
               <ObraZeroLogo variant="dark" size="md" />
@@ -52,48 +50,57 @@ export function LandingPage() {
           </div>
         </header>
 
-        {/* Hero Copy Block Sitting on Calm Left Negative Space */}
-        <section className="relative z-20 max-w-[1280px] mx-auto px-6 lg:px-8 pt-20 sm:pt-28 pb-16 sm:pb-20">
-          <div className="max-w-xl space-y-6">
-            <h1
-              aria-label="Verifica cada partida antes de construir"
-              className="text-[38px] sm:text-[56px] lg:text-[64px] font-medium tracking-[-0.03em] leading-[1.04] text-[#EEF4FA]"
-            >
-              <span className="motion-line-mask" aria-hidden="true">
-                <span data-hero-line className="motion-line">
-                  Verifica cada partida
-                </span>
-              </span>
-              <span className="motion-line-mask" aria-hidden="true">
-                <span data-hero-line className="motion-line text-[#BBD3EB]">
-                  antes de construir
-                </span>
-              </span>
-            </h1>
-
-            <p
-              data-hero-fade
-              className="text-[17px] sm:text-[19px] leading-[1.55] text-[#BBD3EB]/80 max-w-[34rem] font-normal"
-            >
-              Construcción segura e inteligente. Cruza especificaciones técnicas contra presupuestos
-              con citas por página exacta y estructura fotografías de obra para revisión profesional.
-            </p>
-
-            {/* Primary OBRA ZERO Orange CTA + Quiet Steel Secondary CTA */}
-            <div data-hero-fade className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                to="/app"
-                className="group btn-press h-12 inline-flex items-center gap-2 px-5 rounded-[10px] bg-[#EE690B] hover:bg-[#D45B06] text-white text-[14px] font-medium"
+        {/* Centered 12-Column Architectural Hero Stage */}
+        <section className="relative z-20 max-w-[1280px] mx-auto px-6 lg:px-8 pt-10 sm:pt-14 pb-8 sm:pb-10">
+          <div className="grid lg:grid-cols-12 items-center gap-8 lg:gap-10">
+            <div className="lg:col-span-6 space-y-6">
+              <h1
+                aria-label="Verifica cada partida antes de construir"
+                className="text-[38px] sm:text-[52px] lg:text-[60px] font-medium tracking-[-0.03em] leading-[1.04] text-[#EEF4FA]"
               >
-                Ir al panel de obra
-                <ArrowRight className="w-4 h-4 cta-arrow" strokeWidth={1.5} />
-              </Link>
-              <Link
-                to="/app/zero"
-                className="btn-press h-12 inline-flex items-center px-5 rounded-[10px] bg-[#2E3E4B]/70 hover:bg-[#2E3E4B] border border-[#BBD3EB]/20 text-[#EEF4FA] text-[14px] font-medium"
+                <span className="motion-line-mask" aria-hidden="true">
+                  <span data-hero-line className="motion-line">
+                    Verifica cada partida
+                  </span>
+                </span>
+                <span className="motion-line-mask" aria-hidden="true">
+                  <span data-hero-line className="motion-line text-[#BBD3EB]">
+                    antes de construir
+                  </span>
+                </span>
+              </h1>
+
+              <p
+                data-hero-fade
+                className="text-[17px] sm:text-[18px] leading-[1.55] text-[#BBD3EB]/80 max-w-[33rem] font-normal"
               >
-                Auditar documentos
-              </Link>
+                Construcción segura e inteligente. Cruza especificaciones técnicas contra presupuestos
+                con citas por página exacta y estructura fotografías de obra para revisión profesional.
+              </p>
+
+              {/* Primary OBRA ZERO Orange CTA + Quiet Steel Secondary CTA */}
+              <div data-hero-fade className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to="/app"
+                  className="group btn-press h-12 inline-flex items-center gap-2 px-5 rounded-[10px] bg-[#EE690B] hover:bg-[#D45B06] text-white text-[14px] font-medium"
+                >
+                  Ir al panel de obra
+                  <ArrowRight className="w-4 h-4 cta-arrow" strokeWidth={1.5} />
+                </Link>
+                <Link
+                  to="/app/zero"
+                  className="btn-press h-12 inline-flex items-center px-5 rounded-[10px] bg-[#2E3E4B]/70 hover:bg-[#2E3E4B] border border-[#BBD3EB]/20 text-[#EEF4FA] text-[14px] font-medium"
+                >
+                  Auditar documentos
+                </Link>
+              </div>
+            </div>
+
+            {/* Centered Skyscraper Stage aligned cleanly within the 1280px right column */}
+            <div className="lg:col-span-6 flex items-center justify-center">
+              <div className="relative w-full max-w-[460px] h-[300px] sm:h-[370px] lg:h-[420px] mx-auto">
+                <BuildingGlyphCanvas imageSrc="/images/hero-skyscraper.jpg" />
+              </div>
             </div>
           </div>
         </section>
@@ -308,7 +315,7 @@ export function LandingPage() {
         </div>
 
         <div data-reveal-group className="grid lg:grid-cols-12 gap-6">
-          {/* Rumi Zero — 7 cols */}
+          {/* Auditoría Zero — 7 cols */}
           <article
             data-reveal-item
             className="lg:col-span-7 surface-card rounded-2xl p-8 flex flex-col justify-between gap-8"
@@ -356,7 +363,7 @@ export function LandingPage() {
             </div>
           </article>
 
-          {/* Rumi Shield — 5 cols */}
+          {/* Obra Shield — 5 cols */}
           <article
             data-reveal-item
             className="lg:col-span-5 surface-card rounded-2xl p-8 flex flex-col justify-between gap-8"

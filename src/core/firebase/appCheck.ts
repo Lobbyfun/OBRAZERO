@@ -17,7 +17,7 @@ export function initFirebaseAppCheck(): boolean {
     initialized = true;
     return true;
   } catch (err) {
-    console.warn('[RUMINEXO App Check] No se pudo inicializar App Check:', err);
+    console.warn('[OBRA ZERO App Check] No se pudo inicializar App Check:', err);
     return false;
   }
 }

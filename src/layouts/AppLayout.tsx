@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Building2,
@@ -15,10 +15,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/app/AppProvider';
 import { EvidenceDrawer } from '@/components/EvidenceDrawer';
-import { JuryHudModal } from '@/components/JuryHudModal';
 import { ObraZeroLogo } from '@/components/ObraZeroLogo';
 import { RfiModal } from '@/components/RfiModal';
-import { RunningEngineerGlyphCanvas } from '@/components/RunningEngineerGlyphCanvas';
 
 const NAV_ITEMS = [
   { to: '/app', label: 'Panel general', icon: LayoutDashboard, end: true },
@@ -42,33 +40,22 @@ export function AppLayout() {
     resetDemoWorkspace,
   } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [juryHudOpen, setJuryHudOpen] = useState(false);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.key.toLowerCase() === 'j') {
-        e.preventDefault();
-        setJuryHudOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
 
   const currentProject = projects.find((p) => p.id === activeProjectId);
 
   if (!ready) {
     return (
       <div className="min-h-screen bg-[#0B1014] text-[#EEF4FA] flex flex-col items-center justify-center p-6">
-        <div className="w-full max-w-md space-y-6">
+        <div className="w-full max-w-xs space-y-5 text-center">
           <div className="flex justify-center">
             <ObraZeroLogo variant="dark" size="lg" layout="full" />
           </div>
-          <RunningEngineerGlyphCanvas
-            compact
-            isLoading
-            statusLabel="Cargando sesión y expediente OBRA ZERO..."
-          />
+          <div className="h-[2px] w-full bg-[#2E3E4B]/50 overflow-hidden rounded-full">
+            <div className="h-full w-1/2 bg-[#EE690B] animate-pulse rounded-full mx-auto" />
+          </div>
+          <p className="font-mono-tech text-xs text-[#BBD3EB]/75">
+            Cargando expediente OBRA ZERO...
+          </p>
         </div>
       </div>
     );
@@ -220,7 +207,18 @@ export function AppLayout() {
         )}
 
         <main className="flex-1 px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="py-20 flex flex-col items-center justify-center gap-3 text-xs font-mono-tech text-[#5C6B78]">
+                <div className="h-[2px] w-32 bg-[#0B1014]/10 overflow-hidden rounded-full">
+                  <div className="h-full w-1/2 bg-[#EE690B] animate-pulse rounded-full mx-auto" />
+                </div>
+                <span>Cargando vista...</span>
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 
@@ -293,7 +291,6 @@ export function AppLayout() {
 
       <EvidenceDrawer />
       <RfiModal />
-      <JuryHudModal open={juryHudOpen} onClose={() => setJuryHudOpen(false)} />
     </div>
   );
 }

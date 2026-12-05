@@ -19,9 +19,11 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/ai', 'firebase/app-check'],
+          'firebase-core': ['firebase/app', 'firebase/auth', 'firebase/ai', 'firebase/app-check'],
+          'firebase-firestore': ['firebase/firestore'],
           pdfjs: ['pdfjs-dist'],
-          three: ['three'],
+          motion: ['gsap', 'lenis'],
+          icons: ['lucide-react'],
         },
       },
     },

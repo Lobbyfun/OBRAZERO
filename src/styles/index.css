@@ -99,19 +99,6 @@
   white-space: nowrap;
 }
 
-/* Keycap for keyboard shortcuts */
-.keycap {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 11px;
-  line-height: 16px;
-  color: #2e3e4b;
-  background-color: #eef3f8;
-  border: 1px solid rgba(46, 62, 75, 0.24);
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  padding: 1px 5px;
-}
-
 .motion-line-mask {
   display: block;
   overflow: hidden;
