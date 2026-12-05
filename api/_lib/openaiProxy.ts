@@ -11,10 +11,13 @@ export interface OpenAiProxyRequestBody {
   schemaJson?: string;
 }
 
+export type DetectedAiProvider = 'openai' | 'gemini-aistudio' | 'gemini-vertex' | 'none';
+
 export interface ServerAiConfig {
   openaiKey: string;
   openaiModel: string;
   geminiKey: string;
+  geminiKind: 'aistudio' | 'vertex' | 'none';
   geminiModel: string;
   configured: boolean;
   provider: 'openai' | 'gemini' | 'none';
@@ -34,19 +37,44 @@ function cleanSecret(raw: string | undefined): string {
   return v;
 }
 
+function isGeminiKeyFormat(key: string): 'vertex' | 'aistudio' | null {
+  if (key.startsWith('AQ.')) return 'vertex';
+  if (key.startsWith('AIza')) return 'aistudio';
+  return null;
+}
+
 export function getOpenAiEnvConfig(
   reader: (name: string) => string = (name) => process.env[name] ?? '',
 ): ServerAiConfig {
-  const openaiKey = cleanSecret(reader('OPENAI_API_KEY'));
-  const openaiModel = reader('OPENAI_MODEL').trim() || 'gpt-4o-mini';
-  const geminiKey = cleanSecret(reader('GEMINI_API_KEY'));
-  const geminiModel = reader('GEMINI_MODEL').trim() || 'gemini-2.5-flash';
+  const rawOpenAi = cleanSecret(reader('OPENAI_API_KEY'));
+  const rawGemini = cleanSecret(reader('GEMINI_API_KEY'));
+
+  // Smart auto-detection: if a Gemini/Vertex key (AQ. or AIza) was pasted under OPENAI_API_KEY, route it to Gemini!
+  const misplacedGeminiKind = rawOpenAi ? isGeminiKeyFormat(rawOpenAi) : null;
+  const openaiKey = misplacedGeminiKind ? '' : rawOpenAi;
+  const geminiKey = rawGemini || (misplacedGeminiKind ? rawOpenAi : '');
+  const geminiKind: 'aistudio' | 'vertex' | 'none' = geminiKey
+    ? (isGeminiKeyFormat(geminiKey) ?? 'aistudio')
+    : 'none';
+
+  const rawOpenAiModel = reader('OPENAI_MODEL').trim();
+  const openaiModel =
+    rawOpenAiModel && !rawOpenAiModel.startsWith('gemini') ? rawOpenAiModel : 'gpt-4o-mini';
+
+  const rawGeminiModel = reader('GEMINI_MODEL').trim();
+  const geminiModel =
+    rawGeminiModel && rawGeminiModel.startsWith('gemini')
+      ? rawGeminiModel
+      : rawOpenAiModel.startsWith('gemini')
+        ? rawOpenAiModel
+        : 'gemini-3.5-flash-lite';
 
   if (openaiKey) {
     return {
       openaiKey,
       openaiModel,
       geminiKey,
+      geminiKind,
       geminiModel,
       configured: true,
       provider: 'openai',
@@ -58,6 +86,7 @@ export function getOpenAiEnvConfig(
       openaiKey: '',
       openaiModel,
       geminiKey,
+      geminiKind,
       geminiModel,
       configured: true,
       provider: 'gemini',
@@ -68,10 +97,11 @@ export function getOpenAiEnvConfig(
     openaiKey: '',
     openaiModel,
     geminiKey: '',
+    geminiKind: 'none',
     geminiModel,
     configured: false,
     provider: 'none',
-    model: openaiModel,
+    model: geminiModel,
   };
 }
 
@@ -255,92 +285,145 @@ async function invokeGeminiDirect(
     ? `\n\nDebes responder EXCLUSIVAMENTE con un objeto JSON válido que cumpla exactamente este esquema:\n${body.schemaJson}`
     : '\n\nDebes responder EXCLUSIVAMENTE con un objeto JSON válido.';
 
-  const geminiParts: Array<
-    { text: string } | { inline_data: { mime_type: string; data: string } }
-  > = [];
+  const systemText = `${body.systemInstruction ?? 'Eres el asistente técnico de OBRA ZERO.'}${schemaGuidance}`;
 
-  for (const part of body.parts ?? []) {
-    if (typeof part.text === 'string' && part.text.trim()) {
-      geminiParts.push({ text: part.text });
-    } else if (part.inlineData?.data && part.inlineData.mimeType) {
-      geminiParts.push({
-        inline_data: {
-          mime_type: part.inlineData.mimeType,
-          data: part.inlineData.data,
-        },
-      });
-    }
-  }
+  const buildAttempt = (target: 'vertex' | 'aistudio', modelId: string) => {
+    const endpoint =
+      target === 'vertex'
+        ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(modelId)}:generateContent`
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 35_000);
-  try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.geminiModel)}:generateContent`;
-    const upstream = await fetch(endpoint, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': cfg.geminiKey,
-      },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [
-            {
-              text: `${body.systemInstruction ?? 'Eres el asistente técnico de OBRA ZERO.'}${schemaGuidance}`,
-            },
-          ],
-        },
-        contents: [{ role: 'user', parts: geminiParts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json',
-        },
-      }),
+    type GeminiPart =
+      | { text: string }
+      | { inlineData: { mimeType: string; data: string } }
+      | { inline_data: { mime_type: string; data: string } };
+
+    const userParts = (body.parts ?? []).flatMap((part): GeminiPart[] => {
+      if (typeof part.text === 'string' && part.text.trim()) {
+        return [{ text: part.text }];
+      }
+      if (part.inlineData?.data && part.inlineData.mimeType) {
+        return target === 'vertex'
+          ? [
+              {
+                inlineData: {
+                  mimeType: part.inlineData.mimeType,
+                  data: part.inlineData.data,
+                },
+              },
+            ]
+          : [
+              {
+                inline_data: {
+                  mime_type: part.inlineData.mimeType,
+                  data: part.inlineData.data,
+                },
+              },
+            ];
+      }
+      return [];
     });
 
-    const rawJson = (await upstream.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      error?: { message?: string };
-    };
+    const payload =
+      target === 'vertex'
+        ? {
+            systemInstruction: { role: 'system', parts: [{ text: systemText }] },
+            contents: [{ role: 'user', parts: userParts }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+            },
+          }
+        : {
+            system_instruction: { parts: [{ text: systemText }] },
+            contents: [{ role: 'user', parts: userParts }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+            },
+          };
 
-    if (!upstream.ok) {
-      const errMsg = rawJson.error?.message ?? `HTTP ${upstream.status}`;
-      const isRate = upstream.status === 429;
-      return {
-        ok: false,
-        code: isRate ? 'QUOTA_OR_RATE_LIMIT' : 'NETWORK_OR_API',
-        message: isRate
-          ? `Gemini reportó límite temporal de cuota (429): ${errMsg}`
-          : `Error de Gemini (${upstream.status}): ${errMsg}`,
-        retryable: isRate || upstream.status >= 500,
-      };
+    return { endpoint, payload };
+  };
+
+  // Prefer generativelanguage.googleapis.com first (works out-of-the-box without GCP IAM enablement)
+  const targets: Array<'aistudio' | 'vertex'> = ['aistudio', 'vertex'];
+  const candidateModels = Array.from(
+    new Set([cfg.geminiModel, 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash']),
+  );
+
+  let lastErrorMsg = 'No se pudo completar la consulta con Gemini.';
+  let lastStatus = 500;
+
+  for (const target of targets) {
+    for (const modelId of candidateModels) {
+      const { endpoint, payload } = buildAttempt(target, modelId);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 35_000);
+      try {
+        const upstream = await fetch(endpoint, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': cfg.geminiKey,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const rawJson = (await upstream.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          error?: { message?: string };
+        };
+
+        if (!upstream.ok) {
+          lastStatus = upstream.status;
+          lastErrorMsg = rawJson.error?.message ?? `HTTP ${upstream.status}`;
+          // If 404 model unavailable on this surface, try next candidate model; if 403/400 surface disabled, break to next target
+          if (upstream.status === 404) {
+            continue;
+          }
+          break;
+        }
+
+        const text = rawJson.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
+        if (!text) {
+          return {
+            ok: false,
+            code: 'EMPTY_RESPONSE',
+            message: 'Gemini devolvió una respuesta vacía.',
+            retryable: true,
+          };
+        }
+
+        return { ok: true, text, model: modelId, durationMs: Date.now() - startedAt };
+      } catch (err) {
+        const isAbort = err instanceof Error && err.name === 'AbortError';
+        if (isAbort) {
+          return {
+            ok: false,
+            code: 'TIMEOUT',
+            message: 'La consulta a Gemini excedió el tiempo límite (35 s).',
+            retryable: true,
+          };
+        }
+        lastErrorMsg = err instanceof Error ? err.message : String(err);
+        break;
+      } finally {
+        clearTimeout(timeout);
+      }
     }
-
-    const text = rawJson.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? '';
-    if (!text) {
-      return {
-        ok: false,
-        code: 'EMPTY_RESPONSE',
-        message: 'Gemini devolvió una respuesta vacía.',
-        retryable: true,
-      };
-    }
-
-    return { ok: true, text, model: cfg.geminiModel, durationMs: Date.now() - startedAt };
-  } catch (err) {
-    const isAbort = err instanceof Error && err.name === 'AbortError';
-    return {
-      ok: false,
-      code: isAbort ? 'TIMEOUT' : 'NETWORK_OR_API',
-      message: isAbort
-        ? 'La consulta a Gemini excedió el tiempo límite (35 s).'
-        : `No se pudo contactar a Gemini: ${err instanceof Error ? err.message : String(err)}`,
-      retryable: true,
-    };
-  } finally {
-    clearTimeout(timeout);
   }
+
+  const isRate = lastStatus === 429;
+  return {
+    ok: false,
+    code: isRate ? 'QUOTA_OR_RATE_LIMIT' : 'NETWORK_OR_API',
+    message: isRate
+      ? `Gemini reportó límite temporal de cuota (429): ${lastErrorMsg}`
+      : `Error de Gemini (${lastStatus}): ${lastErrorMsg}`,
+    retryable: isRate || lastStatus >= 500,
+  };
 }
 
 export async function handleOpenAiStructuredRequest(
@@ -371,7 +454,7 @@ export async function handleOpenAiStructuredRequest(
       JSON.stringify({
         ok: false,
         code: 'NOT_CONFIGURED',
-        message: 'Configura OPENAI_API_KEY o GEMINI_API_KEY en el servidor.',
+        message: 'Configura GEMINI_API_KEY o OPENAI_API_KEY en el servidor.',
         retryable: false,
       }),
     );
@@ -413,7 +496,6 @@ export async function handleOpenAiStructuredRequest(
   let result: ProviderResponse;
   if (cfg.openaiKey) {
     result = await invokeOpenAi(cfg, body);
-    // Automatic failover to Gemini free-tier key if OpenAI runs out of credits/quota
     if (!result.ok && cfg.geminiKey) {
       result = await invokeGeminiDirect(cfg, body);
     }

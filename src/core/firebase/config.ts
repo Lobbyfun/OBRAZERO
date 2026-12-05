@@ -37,7 +37,7 @@ export function isFirebaseConfigured(): boolean {
 }
 
 export function getGeminiModelName(): string {
-  return readEnv('VITE_GEMINI_MODEL') || 'gemini-2.5-flash';
+  return readEnv('VITE_GEMINI_MODEL') || 'gemini-3.5-flash-lite';
 }
 
 export function getAppCheckSiteKey(): string {

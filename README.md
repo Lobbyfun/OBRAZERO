@@ -259,9 +259,9 @@ cp .env.example .env
 OPENAI_API_KEY=sk-...
 OPENAI_MODEL=gpt-4o-mini
 
-# Opción 2: Google AI Studio — Gemini 2.5 Flash (capa gratuita; también actúa como respaldo automático)
+# Opción 2: Google AI Studio / Vertex Express — Gemini (capa gratuita; también actúa como respaldo automático)
 GEMINI_API_KEY=AIza...
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 > Sin `.env`, el sistema continúa operando 100 % con el **motor determinista V2.0**, el **parser PDF/XLSX/CSV** y la **síntesis RAG sobre fuentes oficiales**. Si una API externa alcanza límite de cuota (`429`), el sistema conmuta automáticamente sin interrumpir la auditoría.
 
