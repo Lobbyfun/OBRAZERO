@@ -24,7 +24,7 @@ Plataforma de auditoría documental, verificación normativa peruana (`RD 073-20
 
 <br />
 
-[Vista previa](#vista-previa-de-la-plataforma) · [Caso real Ate Vitarte](#caso-real-verificado--vivienda-ate-vitarte-lima) · [Arquitectura e IA](#arquitectura-híbrida-ia--motor-determinista) · [Normativa Peruana](#biblioteca-normativa-oficial-versionada) · [Instalación rápida](#ejecución-en-60-segundos)
+[Abrir OBRA ZERO](https://obrazero.vercel.app) · [Vista previa](#vista-previa-de-la-plataforma) · [Caso real Ate Vitarte](#caso-real-verificado--vivienda-ate-vitarte-lima) · [Arquitectura e IA](#arquitectura-híbrida-ia--motor-determinista) · [Normativa Peruana](#biblioteca-normativa-oficial-versionada) · [Instalación rápida](#ejecución-en-60-segundos)
 
 </div>
 
