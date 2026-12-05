@@ -120,10 +120,14 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
       const srcW = img.naturalWidth * TOWER_CROP.sw;
       const srcH = img.naturalHeight * TOWER_CROP.sh;
 
-      // Fit full tower cleanly inside the centered box, anchored flush at bottom
-      const scale = Math.min(logicalW / srcW, logicalH / srcH);
-      const drawW = Math.round(srcW * scale);
-      const drawH = Math.round(srcH * scale);
+      // Scale tower MONUMENTALLY to fill the full hero height while staying dead-center horizontally
+      const towerAspect = srcW / srcH;
+      let drawH = Math.round(logicalH * 1.04);
+      let drawW = Math.round(drawH * towerAspect);
+      if (drawW > logicalW * 0.96) {
+        drawW = Math.round(logicalW * 0.96);
+        drawH = Math.round(drawW / towerAspect);
+      }
       const destX = Math.round((logicalW - drawW) / 2);
       const destY = Math.round(logicalH - drawH);
 
@@ -339,28 +343,29 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`relative w-full h-full overflow-hidden pointer-events-none select-none ${className}`}
+      className={`absolute inset-0 overflow-hidden pointer-events-none select-none ${className}`}
     >
       <canvas ref={canvasRef} className="block w-full h-full" />
 
-      {/* Feathered obsidian edge masks so the centered tower melts seamlessly into #0B1014 */}
+      {/* Subtle centered obsidian scrim so hero copy stays razor-sharp while the monumental tower shines behind it */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(90deg, #0B1014 0%, rgba(11,16,20,0) 16%, rgba(11,16,20,0) 84%, #0B1014 100%)',
+            'radial-gradient(ellipse 52% 46% at 50% 40%, rgba(11,16,20,0.62) 0%, rgba(11,16,20,0.22) 60%, rgba(11,16,20,0.48) 100%)',
         }}
       />
       <div
-        className="absolute inset-x-0 top-0 h-16"
+        className="absolute inset-x-0 top-0 h-20"
         style={{
-          background: 'linear-gradient(180deg, #0B1014 0%, rgba(11,16,20,0) 100%)',
+          background: 'linear-gradient(180deg, rgba(11,16,20,0.85) 0%, rgba(11,16,20,0) 100%)',
         }}
       />
       <div
-        className="absolute inset-x-0 bottom-0 h-24"
+        className="absolute inset-x-0 bottom-0 h-56"
         style={{
-          background: 'linear-gradient(180deg, rgba(11,16,20,0) 0%, rgba(11,16,20,0.88) 78%, #0B1014 100%)',
+          background:
+            'linear-gradient(180deg, rgba(11,16,20,0) 0%, rgba(11,16,20,0.84) 72%, #0B1014 100%)',
         }}
       />
     </div>
