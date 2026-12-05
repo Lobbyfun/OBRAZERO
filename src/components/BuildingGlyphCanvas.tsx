@@ -21,10 +21,10 @@ const AEC_CHARS = ' .·:;-+=/*<>[]{}|0125#&%@';
 
 // Official OBRA ZERO palette tiers for skyscraper glyphs (#2E3E4B, #BBD3EB, #EE690B)
 const PALETTE_COLORS: Record<0 | 1 | 2 | 3, string> = {
-  0: 'rgba(46, 62, 75, 0.62)',    // Steel slate (#2E3E4B)
-  1: 'rgba(187, 211, 235, 0.72)', // Blueprint ice (#BBD3EB)
-  2: 'rgba(238, 105, 11, 0.94)',  // OBRA ZERO Orange (#EE690B)
-  3: 'rgba(255, 237, 213, 0.98)', // Crisp architectural highlight
+  0: 'rgba(46, 62, 75, 0.68)',    // Steel slate (#2E3E4B)
+  1: 'rgba(187, 211, 235, 0.78)', // Blueprint ice (#BBD3EB)
+  2: 'rgba(238, 105, 11, 0.96)',  // OBRA ZERO Orange (#EE690B)
+  3: 'rgba(255, 241, 224, 0.98)', // Crisp architectural highlight
 };
 
 // Tight crop around the skyscraper inside hero-skyscraper.jpg so its spire sits dead-center
@@ -36,8 +36,8 @@ const TOWER_CROP = {
 } as const;
 
 /**
- * Renderiza el rascacielos centrado alternando orgánicamente entre fotografía real
- * y matriz viva de glifos técnicos OBRA ZERO en un solo <canvas> sincronizado al píxel.
+ * Renderiza el rascacielos centrado a escala monumental alternando orgánicamente entre
+ * fotografía arquitectónica real, matriz viva de glifos técnicos y barrido LiDAR vertical.
  *
  * Optimizaciones:
  * - Un único `<canvas>` con imagen recortada pre-horneada y atlas de glifos en memoria.
@@ -76,6 +76,8 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
     let dpr = 1;
     let logicalW = 0;
     let logicalH = 0;
+    let towerLeft = 0;
+    let towerRight = 0;
 
     function buildAtlas(size: number): HTMLCanvasElement {
       const atlas = document.createElement('canvas');
@@ -107,7 +109,7 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
       logicalW = Math.floor(rect.width);
       logicalH = Math.floor(rect.height);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cellSize = logicalW < 480 ? 8 : 9;
+      cellSize = logicalW < 540 ? 8 : 9;
 
       canvas.width = Math.floor(logicalW * dpr);
       canvas.height = Math.floor(logicalH * dpr);
@@ -120,9 +122,9 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
       const srcW = img.naturalWidth * TOWER_CROP.sw;
       const srcH = img.naturalHeight * TOWER_CROP.sh;
 
-      // Scale tower MONUMENTALLY to fill the full hero height while staying dead-center horizontally
+      // Monumental scale filling full hero height, dead-center horizontally
       const towerAspect = srcW / srcH;
-      let drawH = Math.round(logicalH * 1.04);
+      let drawH = Math.round(logicalH * 1.05);
       let drawW = Math.round(drawH * towerAspect);
       if (drawW > logicalW * 0.96) {
         drawW = Math.round(logicalW * 0.96);
@@ -130,6 +132,8 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
       }
       const destX = Math.round((logicalW - drawW) / 2);
       const destY = Math.round(logicalH - drawH);
+      towerLeft = destX;
+      towerRight = destX + drawW;
 
       // Pre-render the real photograph at exact pixel-locked coordinates
       const bg = document.createElement('canvas');
@@ -173,10 +177,9 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
           const lum =
             (0.2126 * data[idx] + 0.7152 * data[idx + 1] + 0.0722 * data[idx + 2]) / 255;
 
-          // Ignore dark sky pixels so only the centered skyscraper silhouette renders
-          if (lum < 0.095) continue;
+          if (lum < 0.09) continue;
 
-          const boosted = Math.min(1, Math.pow(lum, 0.85) * 1.15);
+          const boosted = Math.min(1, Math.pow(lum, 0.84) * 1.18);
           const baseIdx = Math.min(
             AEC_CHARS.length - 1,
             Math.max(1, Math.floor(boosted * (AEC_CHARS.length - 1))),
@@ -184,8 +187,8 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
 
           let paletteTier: 0 | 1 | 2 | 3 = 0;
           if (boosted > 0.78) paletteTier = 3;
-          else if (boosted > 0.48) paletteTier = 2;
-          else if (boosted > 0.25) paletteTier = 1;
+          else if (boosted > 0.47) paletteTier = 2;
+          else if (boosted > 0.24) paletteTier = 1;
 
           nextCells.push({
             x,
@@ -209,38 +212,39 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, logicalW, logicalH);
 
-      // Smooth breathing phase between real architectural photo & live glyph matrix (~7.5s cycle)
+      // Smooth breathing cycle (~7.8s): crisp architectural photograph <-> live structural glyphs
       const phase = reduceMotion
-        ? 0.35
-        : (Math.sin((elapsedMs / 7500) * Math.PI * 2 - Math.PI / 2) + 1) / 2;
+        ? 0.42
+        : (Math.sin((elapsedMs / 7800) * Math.PI * 2 - Math.PI / 2) + 1) / 2;
 
       const transitionEdge = 1 - Math.abs(phase - 0.5) * 2;
       const flickerPulse =
         reduceMotion
           ? 0
           : transitionEdge > 0.55 && Math.sin(step * 3.7) > 0.65
-            ? -0.14
+            ? -0.12
             : 0;
 
-      // Layer 1: Pixel-locked real building photograph
+      // Layer 1: Pixel-locked real skyscraper photograph
       if (towerBgCanvas) {
         ctx.globalAlpha = reduceMotion
-          ? 0.42
-          : Math.max(0.06, Math.min(0.84, phase * 0.82 + flickerPulse));
+          ? 0.46
+          : Math.max(0.12, Math.min(0.86, phase * 0.84 + flickerPulse));
         ctx.drawImage(towerBgCanvas, 0, 0, logicalW, logicalH);
       }
 
       // Layer 2: Living architectural glyph matrix
-      const scanRow = reduceMotion ? -1 : 1 - ((elapsedMs % 5600) / 5600);
-      ctx.globalAlpha = reduceMotion ? 0.76 : Math.max(0.28, 1.05 - phase * 0.68);
+      const scanRow = reduceMotion ? -1 : 1 - ((elapsedMs % 6200) / 6200);
+      ctx.globalAlpha = reduceMotion ? 0.78 : Math.max(0.32, 1.04 - phase * 0.64);
 
       const maxChar = AEC_CHARS.length - 1;
       for (let i = 0; i < cells.length; i++) {
         const c = cells[i];
-        const onScanBand = Math.abs(c.rowNorm - scanRow) < 0.065;
-        const isFlickering = !reduceMotion && (Math.sin(c.seed * 731 + step * 0.85) > 0.84 || onScanBand);
+        const onScanBand = Math.abs(c.rowNorm - scanRow) < 0.055;
+        const isFlickering =
+          !reduceMotion && (Math.sin(c.seed * 731 + step * 0.85) > 0.85 || onScanBand);
 
-        if (!reduceMotion && transitionEdge > 0.4 && Math.sin(c.seed * 197 + step * 1.4) > 0.93) {
+        if (!reduceMotion && transitionEdge > 0.42 && Math.sin(c.seed * 197 + step * 1.4) > 0.93) {
           continue;
         }
 
@@ -251,7 +255,7 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
         }
 
         const tier: 0 | 1 | 2 | 3 = onScanBand
-          ? c.light > 0.45
+          ? c.light > 0.42
             ? 3
             : 2
           : isFlickering && c.paletteTier < 3
@@ -269,6 +273,21 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
           cellSize,
           cellSize,
         );
+      }
+
+      // Layer 3: Precision architectural LiDAR scanline sweeping smoothly up the tower facade
+      if (!reduceMotion && scanRow > 0.06 && scanRow < 0.94 && towerRight > towerLeft) {
+        const scanY = Math.round(scanRow * logicalH) + 0.5;
+        const grad = ctx.createLinearGradient(towerLeft, scanY, towerRight, scanY);
+        grad.addColorStop(0, 'rgba(238, 105, 11, 0)');
+        grad.addColorStop(0.22, 'rgba(238, 105, 11, 0.24)');
+        grad.addColorStop(0.5, 'rgba(255, 226, 194, 0.48)');
+        grad.addColorStop(0.78, 'rgba(238, 105, 11, 0.24)');
+        grad.addColorStop(1, 'rgba(238, 105, 11, 0)');
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = grad;
+        ctx.fillRect(towerLeft, scanY, towerRight - towerLeft, 1);
       }
 
       ctx.globalAlpha = 1;
@@ -345,20 +364,23 @@ export function BuildingGlyphCanvas({ imageSrc, className = '' }: BuildingGlyphC
       aria-hidden="true"
       className={`absolute inset-0 overflow-hidden pointer-events-none select-none ${className}`}
     >
-      <canvas ref={canvasRef} className="block w-full h-full" />
+      {/* Subtle architectural CAD coordinate grid behind the tower */}
+      <div className="absolute inset-0 drafting-grid-dark opacity-45" />
 
-      {/* Subtle centered obsidian scrim so hero copy stays razor-sharp while the monumental tower shines behind it */}
+      <canvas ref={canvasRef} className="relative block w-full h-full" />
+
+      {/* Center legibility veil: keeps headline razor-sharp while spire & sides glow clearly */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 52% 46% at 50% 40%, rgba(11,16,20,0.62) 0%, rgba(11,16,20,0.22) 60%, rgba(11,16,20,0.48) 100%)',
+            'radial-gradient(ellipse 46% 36% at 50% 36%, rgba(11,16,20,0.68) 0%, rgba(11,16,20,0.18) 64%, rgba(11,16,20,0.52) 100%)',
         }}
       />
       <div
         className="absolute inset-x-0 top-0 h-20"
         style={{
-          background: 'linear-gradient(180deg, rgba(11,16,20,0.85) 0%, rgba(11,16,20,0) 100%)',
+          background: 'linear-gradient(180deg, rgba(11,16,20,0.82) 0%, rgba(11,16,20,0) 100%)',
         }}
       />
       <div
